@@ -36,8 +36,11 @@ public abstract class SharpOptions
             }
             lista.Add(shorts);
         }
-        lista.FindDuplicates();
-
+        var duplicates = lista.FindDuplicates();
+        if (lista.FindDuplicates().Count > 0)
+        {
+            throw new DuplicateValuesException<char>(duplicates);
+        }
     }
 
     /// <summary>
@@ -46,8 +49,16 @@ public abstract class SharpOptions
     /// <exception cref="InvalidTypeException">Thrown if an option property's type is not a <see cref="string"/> and does not implement <see cref="IParsable{TSelf}"/>.</exception>
     public virtual void ValidateOptions()
     {
-        // todo
-        throw new NotImplementedException();
+        Type type = GetType();
+        foreach (var prop in type.GetProperties())
+        {
+            var flag_attr = prop.GetCustomAttribute<OptionAttribute>();
+            if (flag_attr is null) continue;
+            var is_parsable = prop.PropertyType.GetInterfaces().Any(p => p.IsGenericType && p.GetGenericTypeDefinition() == typeof(IParsable<>));
+            
+            if (prop.PropertyType != typeof(string) && !is_parsable) throw new InvalidTypeException(prop.PropertyType);
+
+        }
     }
 
     /// <summary>

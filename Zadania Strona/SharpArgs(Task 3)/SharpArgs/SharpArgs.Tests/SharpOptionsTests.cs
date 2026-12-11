@@ -1,11 +1,11 @@
-//#define STAGE02
+#define STAGE02
 using FluentAssertions;
 using SharpArgs.Exceptions;
 
 namespace SharpArgs.Tests;
 
 #if STAGE02
-
+using SharpArgs.Attributes;
 public class SharpOptionsTests
 {
     // --- Test Models ---
