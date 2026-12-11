@@ -1,3 +1,4 @@
+using SharpArgs.Exceptions;
 using System.Reflection;
 
 namespace SharpArgs;
@@ -14,7 +15,27 @@ public static class SharpOptionsAssemblyValidator
     /// <exception cref="AggregateException">Thrown if one or more validation errors occur, containing all caught exception instances.</exception>
     public static void ValidateAssembly(Assembly assembly)
     {
-        // todo
-        throw new NotImplementedException();
+        var exceptions = new List<Exception>();
+
+        foreach (var type in assembly.GetTypes())
+        {
+            if (!type.IsAbstract && !type.IsInterface && type.IsSubclassOf(typeof(SharpOptions)))
+            {
+                try
+                {
+                    var instance = (SharpOptions)Activator.CreateInstance(type)!;
+                    instance.ValidateModel();
+                }
+                catch (SharpArgsException sharpArgsEx)
+                {
+                    exceptions.Add(sharpArgsEx);
+                }
+            }
+        }
+
+        if (exceptions.Count > 0)
+        {
+            throw new AggregateException(exceptions);
+        }
     }
 }
